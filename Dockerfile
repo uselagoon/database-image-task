@@ -3,7 +3,10 @@ ARG UPSTREAM_TAG
 ARG GO_VER
 ARG IMAGE_REPO
 
-FROM golang:${GO_VER:-1.26}-alpine3.24 AS golang
+FROM --platform=$BUILDPLATFORM golang:${GO_VER:-1.26}-alpine3.24 AS golang
+
+ARG TARGETOS
+ARG TARGETARCH
 
 # build MTK
 ARG MTK_VERSION
@@ -17,7 +20,7 @@ ADD https://github.com/skpr/mtk.git#$MTK_VERSION ./mtk
 WORKDIR /go/src/github.com/skpr/mtk
 
 # compile
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=${ARCH} go build -a -o bin/mtk-dump github.com/skpr/mtk/cmd/mtk
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -a -o bin/mtk-dump github.com/skpr/mtk/cmd/mtk
 
 # build database-image-task
 WORKDIR /app
@@ -42,7 +45,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # Do not force rebuild of up-to-date packages (do not use -a) and use the compiler cache folder
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
-    CGO_ENABLED=0 GOOS=linux GOARCH=${ARCH} go build \
+    CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build \
     -ldflags="-s -w \
     -X github.com/uselagoon/database-image-task/cmd.dbitBuild=${BUILD} \
     -X github.com/uselagoon/database-image-task/cmd.goVersion=${GO_VER} \
