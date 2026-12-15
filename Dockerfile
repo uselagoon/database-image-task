@@ -10,7 +10,7 @@ ARG TARGETARCH
 
 # build MTK
 ARG MTK_VERSION
-ENV MTK_VERSION=v2.3.5
+ENV MTK_VERSION=v2.3.6
 
 WORKDIR /go/src/github.com/skpr
 RUN apk add --virtual --update-cache git && \
